@@ -95,6 +95,7 @@ export default function PreviewScreen(props) {
       : 45;
 
   const [selectedDuration, setSelectedDuration] = useState(initialDuration);
+  const [selectedCaptionIndex, setSelectedCaptionIndex] = useState(0);
 
   const player = useAudioPlayer(songUri ? { uri: songUri } : null);
   const status = useAudioPlayerStatus(player);
@@ -118,108 +119,4 @@ export default function PreviewScreen(props) {
     if (value.includes(":")) {
       const parts = value.split(":").map((part) => Number(part));
 
-      if (parts.some((part) => Number.isNaN(part))) {
-        return 0;
-      }
-
-      return Math.max(
-        0,
-        parts.reduce((total, part) => total * 60 + part, 0)
-      );
-    }
-
-    const seconds = Number(value);
-    return Number.isNaN(seconds) ? 0 : Math.max(0, seconds);
-  };
-
-  const hitterStartSeconds = getHitterStartSeconds();
-
-  const elapsedSeconds = Math.max(
-    0,
-    Math.min(
-      selectedDuration,
-      (status.currentTime || 0) - hitterStartSeconds
-    )
-  );
-
-  const progressPercent =
-    selectedDuration > 0
-      ? Math.min(100, (elapsedSeconds / selectedDuration) * 100)
-      : 0;
-
-  useEffect(() => {
-    if (!status.playing) return;
-
-    const elapsed = (status.currentTime || 0) - hitterStartSeconds;
-
-    if (elapsed >= selectedDuration) {
-      player.pause();
-      player.seekTo(hitterStartSeconds);
-      hasStartedPreviewRef.current = false;
-    }
-  }, [
-    status.currentTime,
-    status.playing,
-    selectedDuration,
-    hitterStartSeconds,
-    player,
-  ]);
-
-  const formatTime = (seconds) => {
-    const safeSeconds = Math.max(0, Math.floor(seconds || 0));
-    const minutes = Math.floor(safeSeconds / 60);
-    const remainingSeconds = safeSeconds % 60;
-
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-  };
-
-  const getSubjectText = () => {
-    const value = String(combo).toLowerCase();
-
-    if (value.includes("family")) return "the full family";
-    if (value.includes("dog")) return "the dog";
-    if (value.includes("cat")) return "the cat";
-    return "the couple";
-  };
-
-  const getScenePlan = () => {
-    const subject = getSubjectText();
-
-    if (selectedDuration === 60) {
-      return [
-        {
-          start: 0,
-          end: 5,
-          title: "Hook",
-          description: `Close-up of ${subject} in ${attire} look. Strong first expression to stop the scroll.`,
-        },
-        {
-          start: 5,
-          end: 18,
-          title: "Entry",
-          description: `${subject} enters the scene with ${mood} mood. Slow camera push-in.`,
-        },
-        {
-          start: 18,
-          end: 35,
-          title: "Build",
-          description: `Emotion builds with small movements, eye contact and background motion.`,
-        },
-        {
-          start: 35,
-          end: 50,
-          title: "Hitter Moment",
-          description: `Main line moment: "${hitterLine}". Biggest expression and camera move here.`,
-        },
-        {
-          start: 50,
-          end: 60,
-          title: "Loop Ending",
-          description: `Soft ending pose that connects back to the first frame for replay loop.`,
-        },
-      ];
-    }
-
-    return [
-      {
-        start
+      if (parts.some((part) =>
