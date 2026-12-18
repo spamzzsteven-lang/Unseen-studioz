@@ -1,23 +1,26 @@
 {
   "expo": {
     "name": "Private Studio",
-    "slug": "unseen-studioz-private",
-    "scheme": "unseen-studioz",
-    "version": "0.1.0",
+    "slug": "unseen-studioz",
+    "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0B10",
+    "userInterfaceStyle": "light",
+    "scheme": "unseenstudioz",
+    "backgroundColor": "#FFF7EA",
+    "primaryColor": "#173F35",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.unseenstudioz.privatestudio"
+      "bundleIdentifier": "com.unseenstudioz.studio"
     },
     "android": {
-      "package": "com.unseenstudioz.privatestudio"
+      "package": "com.unseenstudioz.studio",
+      "versionCode": 1
     },
-    "extra": {
-      "privateStudio": true,
-      "characterNamesPublic": false,
-      "watermarkEnabled": false
-    }
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }
