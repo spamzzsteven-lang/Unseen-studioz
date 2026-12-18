@@ -1,186 +1,392 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  Pressable,
+  ActivityIndicator,
+  Alert,
+  SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
+import * as SecureStore from "expo-secure-store";
 
-export default function LoginScreen({ onLogin }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState("Authorised access only");
+const PIN_KEY = "unseen_studioz_private_pin";
 
-  function handleLogin() {
-    const cleanEmail = email.trim();
+export default function LoginScreen(props) {
+  const onLogin =
+    props.onLogin ||
+    props.onContinue ||
+    props.onSignIn ||
+    props.goHome;
 
-    if (!cleanEmail || !password) {
-      setMessage("Enter email and password");
-      return;
+  const [mode, setMode] = useState("loading");
+  const [pin, setPin] = useState("");
+  const [firstPin, setFirstPin] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkPin() {
+      try {
+        const isAvailable = await SecureStore.isAvailableAsync();
+
+        if (!isAvailable) {
+          if (isMounted) {
+            setMode("unavailable");
+          }
+          return;
+        }
+
+        const savedPin = await SecureStore.getItemAsync(PIN_KEY);
+
+        if (isMounted) {
+          setMode(savedPin ? "unlock" : "setup");
+        }
+      } catch (error) {
+        console.log("Could not check private PIN", error);
+
+        if (isMounted) {
+          setMode("unavailable");
+        }
+      }
     }
 
-    if (!cleanEmail.includes("@")) {
-      setMessage("Enter a valid email");
-      return;
-    }
+    checkPin();
 
-    if (password.length < 6) {
-      setMessage("Password must be at least 6 characters");
-      return;
-    }
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-    setMessage("Login connection will be added later");
+  const handlePinChange = (value) => {
+    const onlyNumbers = value.replace(/[^0-9]/g, "").slice(0, 4);
+    setPin(onlyNumbers);
+  };
+
+  const enterStudio = () => {
     if (onLogin) {
-      onLogin(cleanEmail);
+      onLogin();
     }
-  }
+  };
+
+  const handleSubmit = async () => {
+    if (mode === "unavailable") {
+      enterStudio();
+      return;
+    }
+
+    if (pin.length !== 4) {
+      Alert.alert("PIN incomplete", "Enter 4 digit PIN.");
+      return;
+    }
+
+    if (mode === "setup") {
+      setFirstPin(pin);
+      setPin("");
+      setMode("confirm");
+      return;
+    }
+
+    if (mode === "confirm") {
+      if (pin !== firstPin) {
+        Alert.alert(
+          "PIN not matching",
+          "Create PIN again carefully."
+        );
+        setPin("");
+        setFirstPin("");
+        setMode("setup");
+        return;
+      }
+
+      try {
+        setIsSubmitting(true);
+        await SecureStore.setItemAsync(PIN_KEY, pin);
+        enterStudio();
+      } catch (error) {
+        console.log("Could not save private PIN", error);
+        Alert.alert(
+          "Could not save PIN",
+          "Please try again."
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+
+      return;
+    }
+
+    if (mode === "unlock") {
+      try {
+        setIsSubmitting(true);
+
+        const savedPin = await SecureStore.getItemAsync(PIN_KEY);
+
+        if (pin === savedPin) {
+          enterStudio();
+        } else {
+          Alert.alert("Wrong PIN", "Try again bro.");
+          setPin("");
+        }
+      } catch (error) {
+        console.log("Could not unlock studio", error);
+        Alert.alert("Could not unlock", "Please try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
+
+  const getTitle = () => {
+    if (mode === "setup") return "Create Private PIN";
+    if (mode === "confirm") return "Confirm PIN";
+    if (mode === "unlock") return "Welcome Back";
+    if (mode === "unavailable") return "Private Studio";
+    return "Private Studio";
+  };
+
+  const getSubTitle = () => {
+    if (mode === "setup") {
+      return "Create 4 digit PIN for this phone only.";
+    }
+
+    if (mode === "confirm") {
+      return "Enter same PIN one more time.";
+    }
+
+    if (mode === "unlock") {
+      return "Enter PIN to open your studio.";
+    }
+
+    if (mode === "unavailable") {
+      return "PIN lock will work in Android app build.";
+    }
+
+    return "Checking private lock...";
+  };
+
+  const getButtonText = () => {
+    if (mode === "setup") return "Continue";
+    if (mode === "confirm") return "Save PIN and Enter";
+    if (mode === "unlock") return "Unlock Studio";
+    return "Enter Studio";
+  };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.badge}>PRIVATE</Text>
-        <Text style={styles.title}>Welcome Back</Text>
-        <Text style={styles.subtitle}>
-          Login to open your private reel studio.
-        </Text>
-
-        <Text style={styles.label}>Email</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Enter your email"
-          placeholderTextColor="#6F6F84"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-        />
-
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Enter your password"
-          placeholderTextColor="#6F6F84"
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="password"
-        />
-
-        <Pressable
-          style={styles.showButton}
-          onPress={() => setShowPassword(!showPassword)}
-        >
-          <Text style={styles.showButtonText}>
-            {showPassword ? "Hide password" : "Show password"}
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.heroCard}>
+          <Text style={styles.heroEmoji}>🎬</Text>
+          <Text style={styles.heroTitle}>Private Studio</Text>
+          <Text style={styles.heroSubTitle}>
+            Same faces. New song. New story.
           </Text>
-        </Pressable>
 
-        <Pressable style={styles.button} onPress={handleLogin}>
-          <Text style={styles.buttonText}>Login</Text>
-        </Pressable>
+          <View style={styles.heroPetRow}>
+            <Text style={styles.heroPetEmoji}>💑</Text>
+            <Text style={styles.heroPetEmoji}>🐶</Text>
+            <Text style={styles.heroPetEmoji}>🐱</Text>
+          </View>
+        </View>
 
-        <Text style={styles.message}>{message}</Text>
-        <Text style={styles.note}>No public signup</Text>
-      </View>
-    </View>
+        <Text style={styles.heading}>{getTitle()}</Text>
+        <Text style={styles.subHeading}>{getSubTitle()}</Text>
+
+        {mode === "loading" ? (
+          <View style={styles.loadingBox}>
+            <ActivityIndicator size="large" color="#173F35" />
+          </View>
+        ) : (
+          <>
+            {mode !== "unavailable" ? (
+              <>
+                <View style={styles.pinDotsRow}>
+                  {[0, 1, 2, 3].map((index) => (
+                    <View
+                      key={index}
+                      style={[
+                        styles.pinDot,
+                        pin.length > index && styles.pinDotFilled,
+                      ]}
+                    />
+                  ))}
+                </View>
+
+                <TextInput
+                  style={styles.pinInput}
+                  value={pin}
+                  onChangeText={handlePinChange}
+                  placeholder="Enter 4 digit PIN"
+                  placeholderTextColor="#9A8B7A"
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={4}
+                  textAlign="center"
+                />
+              </>
+            ) : null}
+
+            <TouchableOpacity
+              style={[
+                styles.enterButton,
+                isSubmitting && styles.disabledButton,
+              ]}
+              onPress={handleSubmit}
+              disabled={isSubmitting}
+              activeOpacity={0.88}
+            >
+              <Text style={styles.enterButtonText}>
+                {isSubmitting ? "Please wait..." : getButtonText()}
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
+
+        <View style={styles.rulesCard}>
+          <Text style={styles.ruleText}>🔒 Private by default</Text>
+          <Text style={styles.ruleText}>
+            🚫 No creator names in reels
+          </Text>
+          <Text style={styles.ruleText}>
+            🏷️ No watermark until you decide
+          </Text>
+          <Text style={styles.ruleText}>
+            📱 Saved ideas stay on this phone for now
+          </Text>
+        </View>
+
+        <Text style={styles.noteText}>
+          Remember your PIN. Do not use bank PIN.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: "#0B0B10",
+    backgroundColor: "#FFF7EA",
+  },
+  container: {
+    padding: 20,
+    paddingBottom: 38,
+  },
+  heroCard: {
+    borderRadius: 28,
+    backgroundColor: "#173F35",
+    padding: 26,
     alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
   },
-  card: {
-    width: "100%",
-    backgroundColor: "#15151F",
-    borderColor: "#262635",
-    borderWidth: 1,
-    borderRadius: 24,
-    padding: 28,
+  heroEmoji: {
+    fontSize: 52,
   },
-  badge: {
-    alignSelf: "flex-start",
-    color: "#0B0B10",
-    backgroundColor: "#E8B86D",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  title: {
-    color: "#FFFFFF",
-    fontSize: 34,
-    fontWeight: "800",
-    marginTop: 20,
-  },
-  subtitle: {
-    color: "#B8B8C7",
-    fontSize: 16,
-    lineHeight: 23,
-    marginTop: 10,
-    marginBottom: 24,
-  },
-  label: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
-    marginBottom: 8,
+  heroTitle: {
     marginTop: 14,
+    fontSize: 32,
+    fontWeight: "800",
+    color: "#FFF7EA",
+    textAlign: "center",
   },
-  input: {
-    backgroundColor: "#0B0B10",
-    borderColor: "#2C2C3D",
-    borderWidth: 1,
-    borderRadius: 14,
-    color: "#FFFFFF",
-    fontSize: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  showButton: {
-    alignSelf: "flex-end",
-    paddingVertical: 10,
-  },
-  showButtonText: {
-    color: "#E8B86D",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  button: {
-    backgroundColor: "#E8B86D",
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
+  heroSubTitle: {
     marginTop: 8,
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#F3C969",
+    textAlign: "center",
   },
-  buttonText: {
-    color: "#0B0B10",
+  heroPetRow: {
+    marginTop: 20,
+    flexDirection: "row",
+    gap: 14,
+  },
+  heroPetEmoji: {
+    fontSize: 30,
+  },
+  heading: {
+    marginTop: 28,
+    fontSize: 28,
+    fontWeight: "800",
+    color: "#173F35",
+    textAlign: "center",
+  },
+  subHeading: {
+    marginTop: 8,
+    fontSize: 15,
+    lineHeight: 21,
+    color: "#6B5D4F",
+    textAlign: "center",
+  },
+  loadingBox: {
+    marginTop: 34,
+    alignItems: "center",
+  },
+  pinDotsRow: {
+    marginTop: 28,
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 14,
+  },
+  pinDot: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: "#173F35",
+    backgroundColor: "transparent",
+  },
+  pinDotFilled: {
+    backgroundColor: "#C96F4A",
+    borderColor: "#C96F4A",
+  },
+  pinInput: {
+    marginTop: 20,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#E0D2BC",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    fontSize: 20,
+    fontWeight: "800",
+    letterSpacing: 6,
+    color: "#173F35",
+  },
+  enterButton: {
+    marginTop: 18,
+    borderRadius: 18,
+    backgroundColor: "#C96F4A",
+    paddingVertical: 17,
+    alignItems: "center",
+  },
+  disabledButton: {
+    opacity: 0.55,
+  },
+  enterButtonText: {
     fontSize: 17,
     fontWeight: "800",
+    color: "#FFFFFF",
   },
-  message: {
-    color: "#B8B8C7",
-    fontSize: 14,
-    textAlign: "center",
+  rulesCard: {
+    marginTop: 26,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    gap: 12,
+  },
+  ruleText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#173F35",
+  },
+  noteText: {
     marginTop: 16,
-  },
-  note: {
-    color: "#6F6F84",
     fontSize: 13,
+    lineHeight: 19,
+    color: "#6B5D4F",
     textAlign: "center",
-    marginTop: 8,
   },
 });
