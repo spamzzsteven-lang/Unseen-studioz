@@ -25,6 +25,20 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
     findOption(ATTIRES, initialIdea?.attire, 2)
   );
   const [lyrics, setLyrics] = useState(initialIdea?.lyrics || "");
+  const [songTitle, setSongTitle] = useState(initialIdea?.songTitle || "");
+  const [bpm, setBpm] = useState(
+    initialIdea?.bpm ? String(initialIdea.bpm) : ""
+  );
+  const [hitterStart, setHitterStart] = useState(
+    initialIdea?.hitterStart !== null && initialIdea?.hitterStart !== undefined
+      ? String(initialIdea.hitterStart)
+      : ""
+  );
+  const [hitterEnd, setHitterEnd] = useState(
+    initialIdea?.hitterEnd !== null && initialIdea?.hitterEnd !== undefined
+      ? String(initialIdea.hitterEnd)
+      : ""
+  );
   const [message, setMessage] = useState(
     initialIdea ? "Editing your reel idea" : "Pick combo, mood and attire"
   );
@@ -57,6 +71,28 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
   }
 
   function handlePreview() {
+    const bpmNumber = bpm.trim() ? Number(bpm) : null;
+    const startNumber = hitterStart.trim() ? Number(hitterStart) : null;
+    const endNumber = hitterEnd.trim() ? Number(hitterEnd) : null;
+
+    if (bpmNumber !== null && (Number.isNaN(bpmNumber) || bpmNumber < 40 || bpmNumber > 220)) {
+      setMessage("BPM must be between 40 and 220");
+      return;
+    }
+
+    if ((startNumber === null) !== (endNumber === null)) {
+      setMessage("Enter both hitter start and end seconds");
+      return;
+    }
+
+    if (startNumber !== null && endNumber !== null) {
+      const duration = endNumber - startNumber;
+      if (Number.isNaN(duration) || duration < 45 || duration > 60) {
+        setMessage("Hitter section must be 45 to 60 seconds");
+        return;
+      }
+    }
+
     const reelIdea = {
       combo: combo.label,
       comboId: combo.id,
@@ -66,6 +102,10 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
       attire: attire.label,
       attireId: attire.id,
       lyrics: lyrics.trim(),
+      songTitle: songTitle.trim(),
+      bpm: bpmNumber,
+      hitterStart: startNumber,
+      hitterEnd: endNumber,
     };
 
     if (onPreview) {
@@ -85,7 +125,7 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
       <Text style={styles.badge}>CREATE REEL</Text>
       <Text style={styles.title}>Build Your Scene</Text>
       <Text style={styles.subtitle}>
-        One hero combo, one mood, one attire. Song upload comes later.
+        One hero combo, one mood, one attire, one hitter song section.
       </Text>
 
       <Text style={styles.sectionTitle}>1. Hero Combo</Text>
@@ -108,36 +148,62 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
         textAlignVertical="top"
       />
 
+      <Text style={styles.sectionTitle}>5. Song</Text>
+      <Pressable
+        style={styles.uploadButton}
+        onPress={() =>
+          setMessage("Song upload connection is coming next, type title for now")
+        }
+      >
+        <Text style={styles.uploadButtonText}>Upload Song</Text>
+      </Pressable>
+
+      <Text style={styles.label}>Song Title</Text>
+      <TextInput
+        style={styles.input}
+        value={songTitle}
+        onChangeText={setSongTitle}
+        placeholder="Type song name"
+        placeholderTextColor="#6F6F84"
+      />
+
+      <Text style={styles.label}>BPM</Text>
+      <TextInput
+        style={styles.input}
+        value={bpm}
+        onChangeText={setBpm}
+        placeholder="Example: 96"
+        placeholderTextColor="#6F6F84"
+        keyboardType="numeric"
+      />
+
+      <View style={styles.row}>
+        <View style={styles.halfWrap}>
+          <Text style={styles.label}>Hitter Start Sec</Text>
+          <TextInput
+            style={styles.input}
+            value={hitterStart}
+            onChangeText={setHitterStart}
+            placeholder="Example: 42"
+            placeholderTextColor="#6F6F84"
+            keyboardType="numeric"
+          />
+        </View>
+        <View style={styles.halfWrap}>
+          <Text style={styles.label}>Hitter End Sec</Text>
+          <TextInput
+            style={styles.input}
+            value={hitterEnd}
+            onChangeText={setHitterEnd}
+            placeholder="Example: 97"
+            placeholderTextColor="#6F6F84"
+            keyboardType="numeric"
+          />
+        </View>
+      </View>
+
       <View style={styles.summaryCard}>
         <Text style={styles.summaryTitle}>Your Reel Idea</Text>
         <Text style={styles.summaryText}>Combo: {combo.label}</Text>
         <Text style={styles.summaryText}>Mood: {mood.label}</Text>
-        <Text style={styles.summaryText}>Attire: {attire.label}</Text>
         <Text style={styles.summaryText}>
-          Lyrics: {lyrics.trim() ? "Added" : "Not added yet"}
-        </Text>
-      </View>
-
-      <Pressable style={styles.previewButton} onPress={handlePreview}>
-        <Text style={styles.previewButtonText}>Preview Reel</Text>
-      </Pressable>
-      <Text style={styles.message}>{message}</Text>
-    </ScrollView>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#0B0B10",
-  },
-  container: {
-    padding: 24,
-    paddingTop: 52,
-    paddingBottom: 40,
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 8,
-    paddingRight: 16,
-    marginBottom: 
