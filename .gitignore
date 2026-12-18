@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+
+# Expo / Android
+.expo/
+dist/
+android/app/build/
+
+# Media renders (keep repo light)
+*.mp4
+*.mov
+renders/
+exports/
+
+# System
+.DS_Store
