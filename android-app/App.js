@@ -42,6 +42,16 @@ export default function App() {
     setScreen("preview");
   }
 
+  function handleDeleteIdea(ideaToDelete) {
+    setSavedIdeas((oldIdeas) =>
+      oldIdeas.filter((idea) => idea.id !== ideaToDelete.id)
+    );
+
+    if (currentIdea?.id === ideaToDelete.id) {
+      setCurrentIdea(null);
+    }
+  }
+
   if (!loggedInEmail) {
     return (
       <>
@@ -85,6 +95,7 @@ export default function App() {
         savedIdeas={savedIdeas}
         onCreateReel={handleCreateNewReel}
         onOpenIdea={handleOpenIdea}
+        onDeleteIdea={handleDeleteIdea}
         onLogout={handleLogout}
       />
     </>
