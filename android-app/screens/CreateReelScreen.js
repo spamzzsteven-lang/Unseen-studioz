@@ -1,149 +1,104 @@
 import React, { useState } from "react";
 import {
-  Pressable,
+  Alert,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
-import { CHARACTER_COMBOS as COMBOS } from "../data/characters";
-import { ATTIRES, MOODS } from "../data/options";
 
-function findOption(options, label, fallbackIndex) {
-  return options.find((option) => option.label === label) || options[fallbackIndex];
-}
+const COMBOS = [
+  "Couple Only",
+  "Girl Only",
+  "Guy Only",
+  "Couple + Golden Dog",
+  "Couple + Husky Dog",
+  "Couple + Two Dogs",
+  "Couple + Grey Cat",
+  "Couple + Black Cat",
+  "Couple + Two Cats",
+  "Couple + Dog + Cat",
+  "Two Dogs Only",
+  "Two Cats Only",
+  "Dog + Cat Only",
+  "Full Family Special",
+];
 
-export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
-  const [combo, setCombo] = useState(() =>
-    findOption(COMBOS, initialIdea?.combo, 0)
-  );
-  const [mood, setMood] = useState(() =>
-    findOption(MOODS, initialIdea?.mood, 0)
-  );
-  const [attire, setAttire] = useState(() =>
-    findOption(ATTIRES, initialIdea?.attire, 2)
-  );
-  const [lyrics, setLyrics] = useState(initialIdea?.lyrics || "");
-  const [songTitle, setSongTitle] = useState(initialIdea?.songTitle || "");
-  const [songFileName, setSongFileName] = useState(
-    initialIdea?.songFileName || ""
-  );
-  const [songUri, setSongUri] = useState(initialIdea?.songUri || "");
-  const [bpm, setBpm] = useState(
-    initialIdea?.bpm ? String(initialIdea.bpm) : ""
-  );
-  const [hitterStart, setHitterStart] = useState(
-    initialIdea?.hitterStart !== null && initialIdea?.hitterStart !== undefined
-      ? String(initialIdea.hitterStart)
-      : ""
-  );
-  const [hitterEnd, setHitterEnd] = useState(
-    initialIdea?.hitterEnd !== null && initialIdea?.hitterEnd !== undefined
-      ? String(initialIdea.hitterEnd)
-      : ""
-  );
-  const [message, setMessage] = useState(
-    initialIdea ? "Editing your reel idea" : "Pick combo, mood and attire"
-  );
+const MOODS = [
+  "Romantic",
+  "Happy",
+  "Cute",
+  "Emotional",
+  "Sad",
+  "Missing You",
+  "Dreamy",
+  "Attitude",
+  "Rainy",
+  "Festive",
+];
 
-  function renderOptions(options, selected, setSelected) {
-    return (
-      <View style={styles.optionGrid}>
+const ATTIRES = [
+  "Casual",
+  "Traditional",
+  "Party",
+  "Formal",
+  "Street Style",
+  "Winter",
+  "Rainy Day",
+  "Beach",
+  "Home Cozy",
+  "Festival",
+];
+
+function ChipGroup({ title, options, selectedValue, onSelect }) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+
+      <View style={styles.chipWrap}>
         {options.map((option) => {
-          const isSelected = selected.id === option.id;
+          const isSelected = selectedValue === option;
+
           return (
-            <Pressable
-              key={option.id}
-              style={[styles.optionCard, isSelected && styles.optionSelected]}
-              onPress={() => setSelected(option)}
+            <TouchableOpacity
+              key={option}
+              style={[
+                styles.chip,
+                isSelected && styles.chipSelected,
+              ]}
+              onPress={() => onSelect(option)}
+              activeOpacity={0.85}
             >
-              <Text style={styles.optionEmoji}>{option.emoji}</Text>
               <Text
                 style={[
-                  styles.optionText,
-                  isSelected && styles.optionTextSelected,
+                  styles.chipText,
+                  isSelected && styles.chipTextSelected,
                 ]}
               >
-                {option.label}
+                {option}
               </Text>
-            </Pressable>
+            </TouchableOpacity>
           );
         })}
       </View>
-    );
-  }
+    </View>
+  );
+}
 
-  async function handlePickSong() {
-    try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ["audio/*"],
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
+export default function CreateReelScreen(props) {
+  const initialIdea =
+    props.initialIdea || props.draft || props.idea || {};
 
-      if (result.canceled) {
-        setMessage("Song selection cancelled");
-        return;
-      }
+  const onBack = props.onBack || props.goBack;
+  const onPreview =
+    props.onPreview || props.onCreatePreview || props.onContinue;
 
-      const asset = result.assets && result.assets[0];
-      if (!asset) {
-        setMessage("No song file selected");
-        return;
-      }
-
-      const fileName = asset.name || "Selected song";
-      setSongFileName(fileName);
-      setSongUri(asset.uri || "");
-
-      if (!songTitle.trim()) {
-        setSongTitle(fileName.replace(/\.[^/.]+$/, ""));
-      }
-
-      setMessage("Song selected from phone");
-    } catch (error) {
-      setMessage("Could not open song picker, try again");
-    }
-  }
-
-  function handlePreview() {
-    const bpmNumber = bpm.trim() ? Number(bpm) : null;
-    const startNumber = hitterStart.trim() ? Number(hitterStart) : null;
-    const endNumber = hitterEnd.trim() ? Number(hitterEnd) : null;
-
-    if (bpmNumber !== null && (Number.isNaN(bpmNumber) || bpmNumber < 40 || bpmNumber > 220)) {
-      setMessage("BPM must be between 40 and 220");
-      return;
-    }
-
-    if ((startNumber === null) !== (endNumber === null)) {
-      setMessage("Enter both hitter start and end seconds");
-      return;
-    }
-
-    if (startNumber !== null && endNumber !== null) {
-      const duration = endNumber - startNumber;
-      if (Number.isNaN(duration) || duration < 45 || duration > 60) {
-        setMessage("Hitter section must be 45 to 60 seconds");
-        return;
-      }
-    }
-
-    const reelIdea = {
-      combo: combo.label,
-      comboId: combo.id,
-      characterIds: combo.characterIds,
-      mood: mood.label,
-      moodId: mood.id,
-      attire: attire.label,
-      attireId: attire.id,
-      lyrics: lyrics.trim(),
-      songTitle: songTitle.trim(),
-      songFileName,
-      songUri,
-      bpm: bpmNumber,
-      hitterStart: startNumber,
-      hitterEnd: endNumber,
-   
+  const [combo, setCombo] = useState(
+    initialIdea.combo || initialIdea.series || "Couple Only"
+  );
+  const [mood, setMood] = useState(initialIdea.mood || "Romantic");
+  const [attire, setAttire] =
