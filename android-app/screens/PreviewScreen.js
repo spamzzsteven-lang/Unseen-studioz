@@ -6,29 +6,29 @@ import {
   Text,
   View,
 } from "react-native";
-
-const COMBO_EMOJI = {
-  Couple: "💑",
-  "Two Dogs": "🐶🐶",
-  "Two Cats": "🐱🐱",
-  "Dog + Cat": "🐶🐱",
-  "Full Family": "✨",
-};
-
-const MOOD_BACKGROUND = {
-  "Fun Party": "#3B1D5A",
-  Sad: "#1D2A3A",
-  Romantic: "#4A2430",
-  Attitude: "#111118",
-};
+import { CHARACTER_COMBOS } from "../data/characters";
+import { MOODS, REEL_RULES } from "../data/options";
 
 export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
   const reelIdea = idea || {
     combo: "Couple",
+    comboId: "couple",
     mood: "Fun Party",
+    moodId: "fun",
     attire: "Party",
+    attireId: "party",
     lyrics: "",
   };
+
+  const selectedCombo =
+    CHARACTER_COMBOS.find((combo) => combo.id === reelIdea.comboId) ||
+    CHARACTER_COMBOS.find((combo) => combo.label === reelIdea.combo) ||
+    CHARACTER_COMBOS[0];
+
+  const selectedMood =
+    MOODS.find((mood) => mood.id === reelIdea.moodId) ||
+    MOODS.find((mood) => mood.label === reelIdea.mood) ||
+    MOODS[0];
 
   const lyricLines = reelIdea.lyrics
     ? reelIdea.lyrics.split("\n").map((line) => line.trim()).filter(Boolean)
@@ -89,10 +89,7 @@ export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
       <View
         style={[
           styles.reelFrame,
-          {
-            backgroundColor:
-              MOOD_BACKGROUND[reelIdea.mood] || MOOD_BACKGROUND["Fun Party"],
-          },
+          { backgroundColor: selectedMood.background },
         ]}
       >
         <View style={styles.frameTopRow}>
@@ -101,9 +98,7 @@ export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
         </View>
 
         <View style={styles.frameCenter}>
-          <Text style={styles.comboEmoji}>
-            {COMBO_EMOJI[reelIdea.combo] || "✨"}
-          </Text>
+          <Text style={styles.comboEmoji}>{selectedCombo.emoji}</Text>
           <Text style={styles.comboLabel}>{reelIdea.combo}</Text>
           <Text style={styles.frameNote}>Same faces, animated on beat</Text>
         </View>
@@ -138,183 +133,22 @@ export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
         <Text style={styles.summaryText}>Combo: {reelIdea.combo}</Text>
         <Text style={styles.summaryText}>Mood: {reelIdea.mood}</Text>
         <Text style={styles.summaryText}>Attire: {reelIdea.attire}</Text>
-        <Text style={styles.summaryText}>Length: 45-60 seconds</Text>
+        <Text style={styles.summaryText}>
+          Animation: {selectedMood.animationStyle}
+        </Text>
+        <Text style={styles.summaryText}>
+          Background: {selectedMood.backgroundEffect}
+        </Text>
+        <Text style={styles.summaryText}>
+          Length: {REEL_RULES.minSeconds}-{REEL_RULES.maxSeconds} seconds
+        </Text>
         <Text style={styles.summaryText}>BPM: Waiting for song upload</Text>
-        <Text style={styles.summaryText}>Names in reel: None</Text>
-        <Text style={styles.summaryText}>Watermark: Off</Text>
+        <Text style={styles.summaryText}>
+          Names in reel: {REEL_RULES.showCharacterNames ? "On" : "None"}
+        </Text>
+        <Text style={styles.summaryText}>
+          Watermark: {REEL_RULES.watermarkEnabled ? "On" : "Off"}
+        </Text>
       </View>
 
-      <Pressable style={styles.secondaryButton} onPress={handleSaveIdea}>
-        <Text style={styles.secondaryButtonText}>Save Idea</Text>
-      </Pressable>
-
-      <Pressable style={styles.secondaryButton} onPress={handleExport}>
-        <Text style={styles.secondaryButtonText}>Export Reel</Text>
-      </Pressable>
-
-      <Text style={styles.message}>{message}</Text>
-    </ScrollView>
-  );
-}
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#0B0B10",
-  },
-  container: {
-    padding: 24,
-    paddingTop: 52,
-    paddingBottom: 40,
-  },
-  backButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 8,
-    paddingRight: 16,
-    marginBottom: 18,
-  },
-  backButtonText: {
-    color: "#E8B86D",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  badge: {
-    alignSelf: "flex-start",
-    color: "#0B0B10",
-    backgroundColor: "#E8B86D",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  title: {
-    color: "#FFFFFF",
-    fontSize: 36,
-    fontWeight: "800",
-    marginTop: 20,
-  },
-  subtitle: {
-    color: "#B8B8C7",
-    fontSize: 16,
-    lineHeight: 23,
-    marginTop: 10,
-    marginBottom: 24,
-  },
-  reelFrame: {
-    width: "100%",
-    aspectRatio: 9 / 16,
-    borderColor: "#2C2C3D",
-    borderWidth: 1,
-    borderRadius: 28,
-    padding: 22,
-    justifyContent: "space-between",
-    overflow: "hidden",
-  },
-  frameTopRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  frameBadge: {
-    color: "#FFFFFF",
-    backgroundColor: "rgba(0,0,0,0.35)",
-    fontSize: 13,
-    fontWeight: "800",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  frameCenter: {
-    alignItems: "center",
-  },
-  comboEmoji: {
-    fontSize: 72,
-  },
-  comboLabel: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    fontWeight: "800",
-    marginTop: 18,
-  },
-  frameNote: {
-    color: "#E8E8F2",
-    fontSize: 15,
-    marginTop: 8,
-  },
-  lyricText: {
-    color: "#FFFFFF",
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: "800",
-    textAlign: "center",
-    marginBottom: 18,
-  },
-  beatRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-  beatDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.35)",
-    marginHorizontal: 6,
-  },
-  beatDotActive: {
-    backgroundColor: "#E8B86D",
-    transform: [{ scale: 1.35 }],
-  },
-  playButton: {
-    backgroundColor: "#E8B86D",
-    borderRadius: 18,
-    paddingVertical: 18,
-    alignItems: "center",
-    marginTop: 24,
-  },
-  playButtonText: {
-    color: "#0B0B10",
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  summaryCard: {
-    backgroundColor: "#15151F",
-    borderColor: "#262635",
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 20,
-    marginTop: 24,
-  },
-  summaryTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 12,
-  },
-  summaryText: {
-    color: "#B8B8C7",
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  secondaryButton: {
-    borderColor: "#2C2C3D",
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 14,
-  },
-  secondaryButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  message: {
-    color: "#8E8EA3",
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 16,
-  },
-});
+      <Pressable style={styles.secondaryButton}
