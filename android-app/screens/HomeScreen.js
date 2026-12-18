@@ -12,6 +12,7 @@ export default function HomeScreen({
   savedIdeas = [],
   onCreateReel,
   onOpenIdea,
+  onDeleteIdea,
   onLogout,
 }) {
   const [message, setMessage] = useState("Private studio ready");
@@ -30,6 +31,14 @@ export default function HomeScreen({
       return;
     }
     setMessage("Open idea connection is coming next");
+  }
+
+  function handleDeleteIdea(idea) {
+    if (onDeleteIdea) {
+      onDeleteIdea(idea);
+      return;
+    }
+    setMessage("Delete connection is coming next");
   }
 
   return (
@@ -76,22 +85,27 @@ export default function HomeScreen({
         </View>
       ) : (
         savedIdeas.map((idea, index) => (
-          <Pressable
-            key={idea.id || index}
-            style={styles.ideaCard}
-            onPress={() => handleOpenIdea(idea)}
-          >
-            <Text style={styles.ideaTitle}>
-              {idea.combo} • {idea.mood}
-            </Text>
-            <Text style={styles.ideaText}>Attire: {idea.attire}</Text>
-            <Text style={styles.ideaText}>
-              {idea.lyrics
-                ? idea.lyrics.split("\n")[0]
-                : "No lyric lines yet"}
-            </Text>
-            <Text style={styles.openText}>Tap to open preview ›</Text>
-          </Pressable>
+          <View key={idea.id || index} style={styles.ideaCard}>
+            <Pressable onPress={() => handleOpenIdea(idea)}>
+              <Text style={styles.ideaTitle}>
+                {idea.combo} • {idea.mood}
+              </Text>
+              <Text style={styles.ideaText}>Attire: {idea.attire}</Text>
+              <Text style={styles.ideaText}>
+                {idea.lyrics
+                  ? idea.lyrics.split("\n")[0]
+                  : "No lyric lines yet"}
+              </Text>
+              <Text style={styles.openText}>Tap to open preview ›</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.deleteButton}
+              onPress={() => handleDeleteIdea(idea)}
+            >
+              <Text style={styles.deleteButtonText}>Delete Idea</Text>
+            </Pressable>
+          </View>
         ))
       )}
 
@@ -242,6 +256,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "800",
     marginTop: 12,
+  },
+  deleteButton: {
+    borderColor: "#5A2A35",
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 11,
+    alignItems: "center",
+    marginTop: 16,
+  },
+  deleteButtonText: {
+    color: "#FF8FA3",
+    fontSize: 14,
+    fontWeight: "800",
   },
   logoutButton: {
     borderColor: "#2C2C3D",
