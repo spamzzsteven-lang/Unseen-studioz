@@ -9,6 +9,7 @@ export default function App() {
   const [loggedInEmail, setLoggedInEmail] = useState("");
   const [screen, setScreen] = useState("home");
   const [currentIdea, setCurrentIdea] = useState(null);
+  const [savedIdeas, setSavedIdeas] = useState([]);
 
   function handleLogout() {
     setLoggedInEmail("");
@@ -17,6 +18,21 @@ export default function App() {
   }
 
   function handlePreview(idea) {
+    setCurrentIdea(idea);
+    setScreen("preview");
+  }
+
+  function handleSaveIdea(idea) {
+    const savedIdea = {
+      ...idea,
+      id: Date.now().toString(),
+    };
+    setSavedIdeas((oldIdeas) => [savedIdea, ...oldIdeas]);
+    setCurrentIdea(savedIdea);
+    setScreen("home");
+  }
+
+  function handleOpenIdea(idea) {
     setCurrentIdea(idea);
     setScreen("preview");
   }
@@ -49,6 +65,7 @@ export default function App() {
         <PreviewScreen
           idea={currentIdea}
           onBack={() => setScreen("create")}
+          onSaveIdea={handleSaveIdea}
         />
       </>
     );
@@ -59,9 +76,11 @@ export default function App() {
       <StatusBar style="light" />
       <HomeScreen
         email={loggedInEmail}
+        savedIdeas={savedIdeas}
         onCreateReel={() => setScreen("create")}
+        onOpenIdea={handleOpenIdea}
         onLogout={handleLogout}
       />
     </>
   );
-            }
+      }
