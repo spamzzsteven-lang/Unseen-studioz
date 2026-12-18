@@ -32,12 +32,24 @@ const ATTIRES = [
   { id: "street", label: "Street", emoji: "🔥" },
 ];
 
-export default function CreateReelScreen({ onBack, onPreview }) {
-  const [combo, setCombo] = useState(COMBOS[0]);
-  const [mood, setMood] = useState(MOODS[0]);
-  const [attire, setAttire] = useState(ATTIRES[2]);
-  const [lyrics, setLyrics] = useState("");
-  const [message, setMessage] = useState("Pick combo, mood and attire");
+function findOption(options, label, fallbackIndex) {
+  return options.find((option) => option.label === label) || options[fallbackIndex];
+}
+
+export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
+  const [combo, setCombo] = useState(() =>
+    findOption(COMBOS, initialIdea?.combo, 0)
+  );
+  const [mood, setMood] = useState(() =>
+    findOption(MOODS, initialIdea?.mood, 0)
+  );
+  const [attire, setAttire] = useState(() =>
+    findOption(ATTIRES, initialIdea?.attire, 2)
+  );
+  const [lyrics, setLyrics] = useState(initialIdea?.lyrics || "");
+  const [message, setMessage] = useState(
+    initialIdea ? "Editing your reel idea" : "Pick combo, mood and attire"
+  );
 
   function renderOptions(options, selected, setSelected) {
     return (
@@ -232,38 +244,4 @@ const styles = StyleSheet.create({
   summaryCard: {
     backgroundColor: "#15151F",
     borderColor: "#262635",
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 20,
-    marginTop: 28,
-  },
-  summaryTitle: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "800",
-    marginBottom: 12,
-  },
-  summaryText: {
-    color: "#B8B8C7",
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  previewButton: {
-    backgroundColor: "#E8B86D",
-    borderRadius: 18,
-    paddingVertical: 18,
-    alignItems: "center",
-    marginTop: 24,
-  },
-  previewButtonText: {
-    color: "#0B0B10",
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  message: {
-    color: "#8E8EA3",
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 12,
-  },
-});
+    border
