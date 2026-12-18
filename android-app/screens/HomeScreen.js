@@ -7,7 +7,13 @@ import {
   View,
 } from "react-native";
 
-export default function HomeScreen({ email, onCreateReel, onLogout }) {
+export default function HomeScreen({
+  email,
+  savedIdeas = [],
+  onCreateReel,
+  onOpenIdea,
+  onLogout,
+}) {
   const [message, setMessage] = useState("Private studio ready");
 
   function handleCreateReel() {
@@ -16,6 +22,14 @@ export default function HomeScreen({ email, onCreateReel, onLogout }) {
       return;
     }
     setMessage("Create Reel screen is coming next");
+  }
+
+  function handleOpenIdea(idea) {
+    if (onOpenIdea) {
+      onOpenIdea(idea);
+      return;
+    }
+    setMessage("Open idea connection is coming next");
   }
 
   return (
@@ -53,12 +67,33 @@ export default function HomeScreen({ email, onCreateReel, onLogout }) {
       </View>
 
       <Text style={styles.sectionTitle}>Saved Reel Ideas</Text>
-      <View style={styles.emptyCard}>
-        <Text style={styles.emptyTitle}>No saved ideas yet</Text>
-        <Text style={styles.emptyText}>
-          Your private combos, moods and lyric ideas will show here.
-        </Text>
-      </View>
+      {savedIdeas.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No saved ideas yet</Text>
+          <Text style={styles.emptyText}>
+            Your private combos, moods and lyric ideas will show here.
+          </Text>
+        </View>
+      ) : (
+        savedIdeas.map((idea, index) => (
+          <Pressable
+            key={idea.id || index}
+            style={styles.ideaCard}
+            onPress={() => handleOpenIdea(idea)}
+          >
+            <Text style={styles.ideaTitle}>
+              {idea.combo} • {idea.mood}
+            </Text>
+            <Text style={styles.ideaText}>Attire: {idea.attire}</Text>
+            <Text style={styles.ideaText}>
+              {idea.lyrics
+                ? idea.lyrics.split("\n")[0]
+                : "No lyric lines yet"}
+            </Text>
+            <Text style={styles.openText}>Tap to open preview ›</Text>
+          </Pressable>
+        ))
+      )}
 
       <Text style={styles.sectionTitle}>Recent Renders</Text>
       <View style={styles.emptyCard}>
@@ -182,6 +217,31 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginTop: 8,
+  },
+  ideaCard: {
+    backgroundColor: "#15151F",
+    borderColor: "#E8B86D",
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 20,
+    marginBottom: 14,
+  },
+  ideaTitle: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  ideaText: {
+    color: "#B8B8C7",
+    fontSize: 14,
+    lineHeight: 20,
+    marginTop: 8,
+  },
+  openText: {
+    color: "#E8B86D",
+    fontSize: 14,
+    fontWeight: "800",
+    marginTop: 12,
   },
   logoutButton: {
     borderColor: "#2C2C3D",
