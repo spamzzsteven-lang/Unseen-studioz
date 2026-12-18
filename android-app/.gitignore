@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+.metro-health-check*
+
+# Native build files
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Mac files
+.DS_Store
+
+# Temporary files
+*.orig.*w
