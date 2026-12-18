@@ -1,0 +1,97 @@
+export const MOODS = [
+  {
+    id: "fun",
+    label: "Fun Party",
+    emoji: "🎉",
+    background: "#3B1D5A",
+    energy: "high",
+    animationStyle: "Fast dance, jump, laugh, confetti",
+    backgroundEffect: "Party lights and confetti",
+  },
+  {
+    id: "sad",
+    label: "Sad",
+    emoji: "🌧️",
+    background: "#1D2A3A",
+    energy: "low",
+    animationStyle: "Slow sway, tears, hug, emotional close-up",
+    backgroundEffect: "Rain window, muted blue-grey",
+  },
+  {
+    id: "romantic",
+    label: "Romantic",
+    emoji: "💛",
+    background: "#4A2430",
+    energy: "medium",
+    animationStyle: "Slow dance, blush, hand hold, soft hug",
+    backgroundEffect: "Sunset, soft golden light",
+  },
+  {
+    id: "attitude",
+    label: "Attitude",
+    emoji: "🕶️",
+    background: "#111118",
+    energy: "high",
+    animationStyle: "Slow walk entry, sunglasses, swag pose, smirk",
+    backgroundEffect: "Street night, neon light",
+  },
+];
+
+export const ATTIRES = [
+  {
+    id: "wedding",
+    label: "Wedding",
+    emoji: "👑",
+    look: "Sherwani and red lehenga, festive pet bandana",
+    bestFor: ["romantic", "fun"],
+  },
+  {
+    id: "college",
+    label: "College",
+    emoji: "🎒",
+    look: "Hoodie, backpack, casual campus look",
+    bestFor: ["fun", "romantic"],
+  },
+  {
+    id: "party",
+    label: "Party",
+    emoji: "🥳",
+    look: "Black jacket, sunglasses, party dress",
+    bestFor: ["fun", "attitude"],
+  },
+  {
+    id: "sad-rainy",
+    label: "Sad Rainy",
+    emoji: "☔",
+    look: "Plain shirt, salwar, umbrella, wet hair look",
+    bestFor: ["sad"],
+  },
+  {
+    id: "romantic-pastel",
+    label: "Romantic Pastel",
+    emoji: "🌸",
+    look: "Pastel kurta and saree, soft romantic look",
+    bestFor: ["romantic"],
+  },
+  {
+    id: "street",
+    label: "Street",
+    emoji: "🔥",
+    look: "Black hoodie, cap, street swag look",
+    bestFor: ["attitude", "fun"],
+  },
+];
+
+export const REEL_RULES = {
+  minSeconds: 45,
+  maxSeconds: 60,
+  hookSeconds: 3,
+  width: 1080,
+  height: 1920,
+  aspectRatio: "9:16",
+  hitterLinesOnly: true,
+  loopEnding: true,
+  maxLyricLinesOnScreen: 2,
+  showCharacterNames: false,
+  watermarkEnabled: false,
+};
