@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Private Studio",
+    "slug": "unseen-studioz-private",
+    "scheme": "unseen-studioz",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B10",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.unseenstudioz.privatestudio"
+    },
+    "android": {
+      "package": "com.unseenstudioz.privatestudio"
+    },
+    "extra": {
+      "privateStudio": true,
+      "characterNamesPublic": false,
+      "watermarkEnabled": false
+    }
+  }
+}
