@@ -119,4 +119,5 @@ export default function PreviewScreen(props) {
     if (value.includes(":")) {
       const parts = value.split(":").map((part) => Number(part));
 
-      if (parts.some((part) =>
+      if (parts.some((part) => Number.isNaN(part))) {
+       
