@@ -19,6 +19,8 @@ export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
     attireId: "party",
     lyrics: "",
     songTitle: "",
+    songFileName: "",
+    songUri: "",
     bpm: null,
     hitterStart: null,
     hitterEnd: null,
@@ -113,4 +115,6 @@ export default function PreviewScreen({ idea, onBack, onSaveIdea, onExport }) {
         <View style={styles.frameCenter}>
           <Text style={styles.comboEmoji}>{selectedCombo.emoji}</Text>
           <Text style={styles.comboLabel}>{reelIdea.combo}</Text>
-          <Text style={styles.frame
+          <Text style={styles.frameNote}>Same faces, animated on beat</Text>
+          {reelIdea.songTitle ? (
+            <Text style={
