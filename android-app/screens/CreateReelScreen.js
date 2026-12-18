@@ -7,30 +7,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-
-const COMBOS = [
-  { id: "couple", label: "Couple", emoji: "💑" },
-  { id: "two-dogs", label: "Two Dogs", emoji: "🐶🐶" },
-  { id: "two-cats", label: "Two Cats", emoji: "🐱🐱" },
-  { id: "dog-cat", label: "Dog + Cat", emoji: "🐶🐱" },
-  { id: "full-family", label: "Full Family", emoji: "✨" },
-];
-
-const MOODS = [
-  { id: "fun", label: "Fun Party", emoji: "🎉" },
-  { id: "sad", label: "Sad", emoji: "🌧️" },
-  { id: "romantic", label: "Romantic", emoji: "💛" },
-  { id: "attitude", label: "Attitude", emoji: "🕶️" },
-];
-
-const ATTIRES = [
-  { id: "wedding", label: "Wedding", emoji: "👑" },
-  { id: "college", label: "College", emoji: "🎒" },
-  { id: "party", label: "Party", emoji: "🥳" },
-  { id: "sad-rainy", label: "Sad Rainy", emoji: "☔" },
-  { id: "romantic-pastel", label: "Romantic Pastel", emoji: "🌸" },
-  { id: "street", label: "Street", emoji: "🔥" },
-];
+import { CHARACTER_COMBOS as COMBOS } from "../data/characters";
+import { ATTIRES, MOODS } from "../data/options";
 
 function findOption(options, label, fallbackIndex) {
   return options.find((option) => option.label === label) || options[fallbackIndex];
@@ -81,8 +59,12 @@ export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
   function handlePreview() {
     const reelIdea = {
       combo: combo.label,
+      comboId: combo.id,
+      characterIds: combo.characterIds,
       mood: mood.label,
+      moodId: mood.id,
       attire: attire.label,
+      attireId: attire.id,
       lyrics: lyrics.trim(),
     };
 
@@ -158,90 +140,4 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingVertical: 8,
     paddingRight: 16,
-    marginBottom: 18,
-  },
-  backButtonText: {
-    color: "#E8B86D",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  badge: {
-    alignSelf: "flex-start",
-    color: "#0B0B10",
-    backgroundColor: "#E8B86D",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    overflow: "hidden",
-  },
-  title: {
-    color: "#FFFFFF",
-    fontSize: 36,
-    fontWeight: "800",
-    marginTop: 20,
-  },
-  subtitle: {
-    color: "#B8B8C7",
-    fontSize: 16,
-    lineHeight: 23,
-    marginTop: 10,
-  },
-  sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "800",
-    marginTop: 32,
-    marginBottom: 14,
-  },
-  optionGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-  optionCard: {
-    width: "48%",
-    backgroundColor: "#15151F",
-    borderColor: "#262635",
-    borderWidth: 1,
-    borderRadius: 18,
-    paddingVertical: 18,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  optionSelected: {
-    backgroundColor: "#2A2114",
-    borderColor: "#E8B86D",
-    borderWidth: 2,
-  },
-  optionEmoji: {
-    fontSize: 26,
-  },
-  optionText: {
-    color: "#B8B8C7",
-    fontSize: 15,
-    fontWeight: "700",
-    textAlign: "center",
-    marginTop: 9,
-  },
-  optionTextSelected: {
-    color: "#FFFFFF",
-  },
-  lyricInput: {
-    minHeight: 130,
-    backgroundColor: "#15151F",
-    borderColor: "#2C2C3D",
-    borderWidth: 1,
-    borderRadius: 18,
-    color: "#FFFFFF",
-    fontSize: 16,
-    lineHeight: 23,
-    padding: 16,
-  },
-  summaryCard: {
-    backgroundColor: "#15151F",
-    borderColor: "#262635",
-    border
+    marginBottom: 
