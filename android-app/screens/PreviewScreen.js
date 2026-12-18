@@ -82,6 +82,60 @@ export default function PreviewScreen(props) {
   );
 
   const songUri = getValue(idea.songUri, props.songUri, null);
+  const initialDuration =
+    Number(
+      getValue(
+        idea.duration,
+        idea.reelDuration,
+        props.duration,
+        props.reelDuration,
+        45
+      )
+    ) === 60
+      ? 60
+      : 45;
+
+  const [selectedDuration, setSelectedDuration] = useState(initialDuration);
+  const [selectedCaptionIndex, setSelectedCaptionIndex] = useState(0);
+
+  const player = useAudioPlayer(songUri ? { uri: songUri } : null);
+  const status = useAudioPlayerStatus(player);
+  const hasStartedPreviewRef = useRef(false);
+
+  useEffect(() => {
+    hasStartedPreviewRef.current = false;
+  }, [songUri]);
+
+  const getHitterStartSeconds = () => {
+    if (typeof hitterStart === "number") {
+      return Math.max(0, hitterStart);
+    }
+
+    const value = String(hitterStart).trim();
+
+    if (!value || value.toLowerCase() === "not set") {
+      return 0;
+    }
+
+    if (value.includes(":")) {
+      const parts = value.split(":").map((part) => Number(part));
+
+      if (parts.some((part) => Number.isNaN(part))) {
+        return 0;
+      }
+
+      return Math.max(
+        0,
+        parts.reduce((total, part) => total * 60 + part, 0)
+      );
+    }
+
+    const seconds = Number(value);
+    return Number.isNaN(seconds) ? 0 : Math.max(0, seconds);
+  };
+
+  const hitterStartSeconds = getHitterStartSeconds();
+  
 const elapsedSeconds = Math.max(
     0,
     Math.min(
