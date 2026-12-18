@@ -1,26 +1,33 @@
 {
   "expo": {
-    "name": "Private Studio",
+    "name": "Unseen Studioz",
     "slug": "unseen-studioz",
+    "owner": "pawsyindia",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "unseenstudioz",
-    "backgroundColor": "#FFF7EA",
-    "primaryColor": "#173F35",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#FFF7EA"
+    },
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "com.unseenstudioz.studio"
+      "supportsTablet": false
     },
     "android": {
       "package": "com.unseenstudioz.studio",
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#173F35"
+      }
     },
-    "plugins": [
-      "expo-secure-store"
-    ]
+    "extra": {
+      "eas": {
+        "projectId": "1a7429b0-8b36-4540-9536-9b38a0c79431"
+      }
+    }
   }
-}
+}w
