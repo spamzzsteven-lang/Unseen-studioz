@@ -17,6 +17,11 @@ export default function App() {
     setCurrentIdea(null);
   }
 
+  function handleCreateNewReel() {
+    setCurrentIdea(null);
+    setScreen("create");
+  }
+
   function handlePreview(idea) {
     setCurrentIdea(idea);
     setScreen("preview");
@@ -51,6 +56,7 @@ export default function App() {
       <>
         <StatusBar style="light" />
         <CreateReelScreen
+          initialIdea={currentIdea}
           onBack={() => setScreen("home")}
           onPreview={handlePreview}
         />
@@ -77,7 +83,7 @@ export default function App() {
       <HomeScreen
         email={loggedInEmail}
         savedIdeas={savedIdeas}
-        onCreateReel={() => setScreen("create")}
+        onCreateReel={handleCreateNewReel}
         onOpenIdea={handleOpenIdea}
         onLogout={handleLogout}
       />
