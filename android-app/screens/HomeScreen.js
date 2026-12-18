@@ -17,137 +17,46 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import * as ideaStorage from "../services/ideaStorage";
+const STORAGE_KEY = "unseen_studioz_saved_ideas";
+const FILTERS = ["All", "With Pets", "Couple", "Ready", "Draft"];
 
-const FILTERS = [
-  "All",
-  "With Pets",
-  "Couple",
-  "Ready",
-  "Draft",
-];
-
-function normalizeIdeas(value) {
-  if (Array.isArray(value)) {
-    return value;
+function getText(value, fallback) {
+  if (typeof value === "string" && value) return value;
+  if (value && typeof value.label === "string") return value.label;
+  if (value && typeof value.name === "string") return value.name;
+  if (value && typeof value.fileName === "string") {
+    return value.fileName;
   }
-
-  if (value && Array.isArray(value.ideas)) {
-    return value.ideas;
-  }
-
-  if (value && Array.isArray(value.savedIdeas)) {
-    return value.savedIdeas;
-  }
-
-  return [];
+  return fallback;
 }
 
-function getComboText(idea) {
-  if (!idea) {
-    return "Song Reel Idea";
-  }
-
-  if (typeof idea.comboLabel === "string") {
-    return idea.comboLabel;
-  }
-
-  if (typeof idea.combo === "string") {
-    return idea.combo;
-  }
-
-  if (idea.combo && typeof idea.combo.label === "string") {
-    return idea.combo.label;
-  }
-
-  if (idea.combo && typeof idea.combo.name === "string") {
-    return idea.combo.name;
-  }
-
-  return "Song Reel Idea";
+function getCombo(idea) {
+  return getText(
+    idea?.comboLabel || idea?.combo,
+    "Song Reel Idea"
+  );
 }
 
-function getSongText(idea) {
-  if (!idea) {
-    return "Song not selected";
-  }
-
-  if (typeof idea.songName === "string" && idea.songName) {
-    return idea.songName;
-  }
-
-  if (typeof idea.song === "string" && idea.song) {
-    return idea.song;
-  }
-
-  if (idea.song && typeof idea.song.name === "string") {
-    return idea.song.name;
-  }
-
-  if (idea.song && typeof idea.song.fileName === "string") {
-    return idea.song.fileName;
-  }
-
-  return "Song not selected";
+function getSong(idea) {
+  return getText(
+    idea?.songName || idea?.song,
+    "Song not selected"
+  );
 }
 
-function getMoodText(idea) {
-  if (!idea) {
-    return "Mood not selected";
-  }
-
-  if (typeof idea.mood === "string" && idea.mood) {
-    return idea.mood;
-  }
-
-  if (idea.mood && typeof idea.mood.label === "string") {
-    return idea.mood.label;
-  }
-
-  if (idea.mood && typeof idea.mood.name === "string") {
-    return idea.mood.name;
-  }
-
-  return "Mood not selected";
+function getMood(idea) {
+  return getText(idea?.mood, "Mood not selected");
 }
 
-function getAttireText(idea) {
-  if (!idea) {
-    return "Attire not selected";
-  }
-
-  if (typeof idea.attire === "string" && idea.attire) {
-    return idea.attire;
-  }
-
-  if (typeof idea.outfit === "string" && idea.outfit) {
-    return idea.outfit;
-  }
-
-  if (idea.attire && typeof idea.attire.label === "string") {
-    return idea.attire.label;
-  }
-
-  if (idea.attire && typeof idea.attire.name === "string") {
-    return idea.attire.name;
-  }
-
-  return "Attire not selected";
+function getAttire(idea) {
+  return getText(
+    idea?.attire || idea?.outfit,
+    "Attire not selected"
+  );
 }
 
-function getDurationText(idea) {
-  const duration =
-    idea?.durationSeconds ||
-    idea?.duration ||
-    idea?.reelDuration ||
-    45;
-
-  return `${duration} sec`;
-}
-
-function getStatusText(idea) {
+function getStatus(idea) {
   const status = String(idea?.status || "").toLowerCase();
-
   if (
     status.includes("ready") ||
     status.includes("preview") ||
@@ -155,21 +64,13 @@ function getStatusText(idea) {
   ) {
     return "Ready";
   }
-
   return "Draft";
 }
 
 function formatDate(value) {
-  if (!value) {
-    return "";
-  }
-
+  if (!value) return "";
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
+  if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
@@ -177,138 +78,89 @@ function formatDate(value) {
   });
 }
 
-function ideaMatchesFilter(idea, filter) {
-  if (filter === "All") {
-    return true;
-  }
+function matchesFilter(idea, filter) {
+  if (filter === "All") return true;
 
-  const comboText = getComboText(idea).toLowerCase();
-  const statusText = getStatusText(idea);
+  const combo = getCombo(idea).toLowerCase();
+  const status = getStatus(idea);
 
   if (filter === "With Pets") {
     return (
       (Array.isArray(idea?.pets) && idea.pets.length > 0) ||
-      comboText.includes("pet") ||
-      comboText.includes("cat") ||
-      comboText.includes("dog")
+      combo.includes("pet") ||
+      combo.includes("cat") ||
+      combo.includes("dog")
     );
   }
 
   if (filter === "Couple") {
     return (
-      comboText.includes("couple") ||
+      combo.includes("couple") ||
       (Array.isArray(idea?.characters) &&
         idea.characters.length >= 2)
     );
   }
 
-  if (filter === "Ready") {
-    return statusText === "Ready";
-  }
-
-  if (filter === "Draft") {
-    return statusText === "Draft";
-  }
-
+  if (filter === "Ready") return status === "Ready";
+  if (filter === "Draft") return status === "Draft";
   return true;
 }
 
-async function loadIdeasFromService() {
-  const functionNames = [
-    "loadIdeas",
-    "getIdeas",
-    "getSavedIdeas",
-    "loadSavedIdeas",
-    "fetchIdeas",
-    "readIdeas",
-    "getAllIdeas",
-  ];
+async function readSavedIdeas() {
+  const mainValue = await AsyncStorage.getItem(STORAGE_KEY);
 
-  for (const functionName of functionNames) {
-    const loadFunction = ideaStorage[functionName];
-
-    if (typeof loadFunction === "function") {
-      const result = await loadFunction();
-      const ideas = normalizeIdeas(result);
-
-      if (ideas.length > 0) {
-        return ideas;
-      }
+  if (mainValue !== null) {
+    try {
+      const parsed = JSON.parse(mainValue);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.log("Could not read saved ideas", error);
+      return [];
     }
   }
 
-  return [];
-}
-
-async function loadIdeasFromAsyncStorage() {
   const keys = await AsyncStorage.getAllKeys();
-
   const ideaKeys = keys.filter((key) =>
     /idea|reel|draft|studio/i.test(key)
   );
-
-  if (ideaKeys.length === 0) {
-    return [];
-  }
-
   const pairs = await AsyncStorage.multiGet(ideaKeys);
 
   for (const pair of pairs) {
-    const value = pair[1];
-
-    if (!value) {
-      continue;
-    }
-
+    if (!pair[1]) continue;
     try {
-      const parsed = JSON.parse(value);
-      const ideas = normalizeIdeas(parsed);
-
-      if (ideas.length > 0) {
-        return ideas;
+      const parsed = JSON.parse(pair[1]);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
       }
     } catch (error) {
-      console.log("Could not read saved ideas", error);
+      console.log("Could not read old saved ideas", error);
     }
   }
 
   return [];
 }
 
-async function removeIdeaFromAsyncStorage(ideaId) {
-  if (!ideaId) {
-    return;
-  }
-
+async function removeSavedIdea(ideaId) {
   const keys = await AsyncStorage.getAllKeys();
-
   const ideaKeys = keys.filter((key) =>
     /idea|reel|draft|studio/i.test(key)
   );
-
   const pairs = await AsyncStorage.multiGet(ideaKeys);
 
   for (const pair of pairs) {
     const key = pair[0];
     const value = pair[1];
-
-    if (!value) {
-      continue;
-    }
+    if (!value) continue;
 
     try {
       const parsed = JSON.parse(value);
-      const ideas = normalizeIdeas(parsed);
+      if (!Array.isArray(parsed)) continue;
 
-      const hasIdea = ideas.some(
-        (idea) => String(idea?.id) === String(ideaId)
+      const nextIdeas = parsed.filter(
+        (idea) => String(idea?.id) !== String(ideaId)
       );
 
-      if (hasIdea && Array.isArray(parsed)) {
-        const nextIdeas = parsed.filter(
-          (idea) => String(idea?.id) !== String(ideaId)
-        );
-
+      if (nextIdeas.length !== parsed.length) {
         await AsyncStorage.setItem(
           key,
           JSON.stringify(nextIdeas)
@@ -328,12 +180,7 @@ export default function HomeScreen(props) {
 
   const loadSavedIdeas = useCallback(async () => {
     try {
-      let ideas = await loadIdeasFromService();
-
-      if (ideas.length === 0) {
-        ideas = await loadIdeasFromAsyncStorage();
-      }
-
+      const ideas = await readSavedIdeas();
       setSavedIdeas(ideas);
     } catch (error) {
       console.log("Could not load saved ideas", error);
@@ -350,7 +197,7 @@ export default function HomeScreen(props) {
 
   const filteredIdeas = useMemo(() => {
     return savedIdeas.filter((idea) =>
-      ideaMatchesFilter(idea, selectedFilter)
+      matchesFilter(idea, selectedFilter)
     );
   }, [savedIdeas, selectedFilter]);
 
@@ -396,24 +243,7 @@ export default function HomeScreen(props) {
 
   const performDelete = async (idea) => {
     try {
-      const deleteFunctionNames = [
-        "deleteIdea",
-        "removeIdea",
-        "deleteSavedIdea",
-        "removeSavedIdea",
-      ];
-
-      for (const functionName of deleteFunctionNames) {
-        const deleteFunction = ideaStorage[functionName];
-
-        if (typeof deleteFunction === "function") {
-          await deleteFunction(idea?.id);
-          break;
-        }
-      }
-
-      await removeIdeaFromAsyncStorage(idea?.id);
-
+      await removeSavedIdea(idea?.id);
       setSavedIdeas((currentIdeas) =>
         currentIdeas.filter(
           (currentIdea) =>
@@ -431,10 +261,7 @@ export default function HomeScreen(props) {
       "Delete idea?",
       "This saved reel idea will be removed from this phone.",
       [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
+        { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
@@ -462,12 +289,7 @@ export default function HomeScreen(props) {
           <Text style={styles.heroSubTitle}>
             Same faces. New song. New story.
           </Text>
-
-          <View style={styles.heroPetRow}>
-            <Text style={styles.heroPetEmoji}>💑</Text>
-            <Text style={styles.heroPetEmoji}>🐶</Text>
-            <Text style={styles.heroPetEmoji}>🐱</Text>
-          </View>
+          <Text style={styles.heroPets}>💑  🐶  🐱</Text>
         </View>
 
         <TouchableOpacity
@@ -487,12 +309,10 @@ export default function HomeScreen(props) {
             </Text>
             <Text style={styles.statLabel}>Saved ideas</Text>
           </View>
-
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>45-60</Text>
             <Text style={styles.statLabel}>Seconds</Text>
           </View>
-
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>9:16</Text>
             <Text style={styles.statLabel}>Vertical</Text>
@@ -508,7 +328,6 @@ export default function HomeScreen(props) {
         >
           {FILTERS.map((filter) => {
             const isSelected = selectedFilter === filter;
-
             return (
               <TouchableOpacity
                 key={filter}
@@ -556,10 +375,11 @@ export default function HomeScreen(props) {
             const ideaKey = String(
               idea?.id || idea?.createdAt || index
             );
-
             const dateText = formatDate(
               idea?.createdAt || idea?.updatedAt
             );
+            const duration =
+              idea?.durationSeconds || idea?.duration || 45;
 
             return (
               <View key={ideaKey} style={styles.ideaCard}>
@@ -569,27 +389,26 @@ export default function HomeScreen(props) {
                 >
                   <View style={styles.ideaHeaderRow}>
                     <Text style={styles.ideaTitle}>
-                      {getComboText(idea)}
+                      {getCombo(idea)}
                     </Text>
-
                     <View style={styles.statusBadge}>
                       <Text style={styles.statusBadgeText}>
-                        {getStatusText(idea)}
+                        {getStatus(idea)}
                       </Text>
                     </View>
                   </View>
 
                   <Text style={styles.ideaLine}>
-                    🎵 {getSongText(idea)}
+                    🎵 {getSong(idea)}
                   </Text>
                   <Text style={styles.ideaLine}>
-                    💭 {getMoodText(idea)}
+                    💭 {getMood(idea)}
                   </Text>
                   <Text style={styles.ideaLine}>
-                    👕 {getAttireText(idea)}
+                    👕 {getAttire(idea)}
                   </Text>
                   <Text style={styles.ideaLine}>
-                    ⏱️ {getDurationText(idea)}
+                    ⏱️ {duration} sec
                     {dateText ? ` • ${dateText}` : ""}
                   </Text>
                 </TouchableOpacity>
@@ -668,12 +487,8 @@ const styles = StyleSheet.create({
     color: "#F3C969",
     textAlign: "center",
   },
-  heroPetRow: {
+  heroPets: {
     marginTop: 18,
-    flexDirection: "row",
-    gap: 14,
-  },
-  heroPetEmoji: {
     fontSize: 29,
   },
   createButton: {
@@ -740,4 +555,119 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#173F35",
   },
-  filterChipTextSelected
+  filterChipTextSelected: {
+    color: "#FFF7EA",
+  },
+  loadingBox: {
+    marginTop: 28,
+    alignItems: "center",
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#6B5D4F",
+  },
+  emptyCard: {
+    marginTop: 16,
+    borderRadius: 22,
+    backgroundColor: "#FFFFFF",
+    padding: 24,
+    alignItems: "center",
+  },
+  emptyEmoji: {
+    fontSize: 42,
+  },
+  emptyTitle: {
+    marginTop: 12,
+    fontSize: 19,
+    fontWeight: "800",
+    color: "#173F35",
+    textAlign: "center",
+  },
+  emptyText: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#6B5D4F",
+    textAlign: "center",
+  },
+  ideaCard: {
+    marginTop: 14,
+    borderRadius: 22,
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+  },
+  ideaHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  ideaTitle: {
+    flex: 1,
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#173F35",
+  },
+  statusBadge: {
+    borderRadius: 999,
+    backgroundColor: "#F3C969",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#173F35",
+  },
+  ideaLine: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#6B5D4F",
+  },
+  ideaActionRow: {
+    marginTop: 16,
+    flexDirection: "row",
+    gap: 10,
+  },
+  openButton: {
+    flex: 1,
+    borderRadius: 14,
+    backgroundColor: "#173F35",
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  openButtonText: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#FFF7EA",
+  },
+  deleteButton: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#E5B4A2",
+    backgroundColor: "#FFF1EA",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  deleteButtonText: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: "#B14E2E",
+  },
+  rulesCard: {
+    marginTop: 24,
+    borderRadius: 20,
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    gap: 11,
+  },
+  ruleText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#173F35",
+  },
+});
