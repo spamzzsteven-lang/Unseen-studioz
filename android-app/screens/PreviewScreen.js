@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   SafeAreaView,
   ScrollView,
@@ -81,6 +81,21 @@ export default function PreviewScreen(props) {
 
   const songUri = getValue(idea.songUri, props.songUri, null);
 
+  const initialDuration =
+    Number(
+      getValue(
+        idea.duration,
+        idea.reelDuration,
+        props.duration,
+        props.reelDuration,
+        45
+      )
+    ) === 60
+      ? 60
+      : 45;
+
+  const [selectedDuration, setSelectedDuration] = useState(initialDuration);
+
   const player = useAudioPlayer(songUri ? { uri: songUri } : null);
   const status = useAudioPlayerStatus(player);
   const hasStartedPreviewRef = useRef(false);
@@ -117,82 +132,6 @@ export default function PreviewScreen(props) {
     return Number.isNaN(seconds) ? 0 : Math.max(0, seconds);
   };
 
-  const handlePlayPreview = async () => {
-    if (!songUri) return;
+  const hitterStartSeconds = getHitterStartSeconds();
 
-    if (status.playing) {
-      player.pause();
-      return;
-    }
-
-    if (!hasStartedPreviewRef.current || status.didJustFinish) {
-      await player.seekTo(getHitterStartSeconds());
-      hasStartedPreviewRef.current = true;
-    }
-
-    player.play();
-  };
-
-  const handleSave = () => {
-    if (!onSave) return;
-
-    onSave({
-      ...idea,
-      combo,
-      series: combo,
-      mood,
-      attire,
-      songTitle,
-      bpm,
-      hitterLine,
-      hitterStart,
-      songName,
-      songUri,
-    });
-  };
-
-  const getPreviewEmoji = () => {
-    const value = String(combo).toLowerCase();
-
-    if (value.includes("dog") || value.includes("coco")) return "🐶";
-    if (value.includes("cat") || value.includes("luna")) return "🐱";
-    if (value.includes("family")) return "👨‍👩‍👧🐶🐱";
-    return "💑";
-  };
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.heading}>Reel Preview</Text>
-        <Text style={styles.subHeading}>
-          Check the look, mood and song before saving.
-        </Text>
-
-        <View style={styles.previewCard}>
-          <Text style={styles.previewEmoji}>{getPreviewEmoji()}</Text>
-          <Text style={styles.previewCombo}>{combo}</Text>
-          <Text style={styles.previewMeta}>
-            {mood} • {attire}
-          </Text>
-
-          <View style={styles.hitterBox}>
-            <Text style={styles.hitterLabel}>Hitter Line</Text>
-            <Text style={styles.hitterText}>"{hitterLine}"</Text>
-            <Text style={styles.hitterStart}>
-              Starts at: {hitterStart}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.infoCard}>
-          <Text style={styles.infoLabel}>Song</Text>
-          <Text style={styles.infoValue}>{songTitle}</Text>
-
-          <Text style={styles.infoLabel}>BPM</Text>
-          <Text style={styles.infoValue}>{bpm}</Text>
-
-          <Text style={styles.infoLabel}>Song File</Text>
-          <Text style={styles.infoValue}>{songName}</Text>
-        </View>
-
-       
+  const
