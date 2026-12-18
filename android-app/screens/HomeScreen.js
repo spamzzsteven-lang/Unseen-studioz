@@ -4,122 +4,137 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
+import { CHARACTER_COMBOS as COMBOS } from "../data/characters";
 
-export default function HomeScreen({
-  email,
-  savedIdeas = [],
-  onCreateReel,
-  onOpenIdea,
-  onDeleteIdea,
-  onLogout,
-}) {
-  const [message, setMessage] = useState("Private studio ready");
+const MOODS = [
+  { id: "fun", label: "Fun Party", emoji: "🎉" },
+  { id: "sad", label: "Sad", emoji: "🌧️" },
+  { id: "romantic", label: "Romantic", emoji: "💛" },
+  { id: "attitude", label: "Attitude", emoji: "🕶️" },
+];
 
-  function handleCreateReel() {
-    if (onCreateReel) {
-      onCreateReel();
-      return;
-    }
-    setMessage("Create Reel screen is coming next");
+const ATTIRES = [
+  { id: "wedding", label: "Wedding", emoji: "👑" },
+  { id: "college", label: "College", emoji: "🎒" },
+  { id: "party", label: "Party", emoji: "🥳" },
+  { id: "sad-rainy", label: "Sad Rainy", emoji: "☔" },
+  { id: "romantic-pastel", label: "Romantic Pastel", emoji: "🌸" },
+  { id: "street", label: "Street", emoji: "🔥" },
+];
+
+function findOption(options, label, fallbackIndex) {
+  return options.find((option) => option.label === label) || options[fallbackIndex];
+}
+
+export default function CreateReelScreen({ initialIdea, onBack, onPreview }) {
+  const [combo, setCombo] = useState(() =>
+    findOption(COMBOS, initialIdea?.combo, 0)
+  );
+  const [mood, setMood] = useState(() =>
+    findOption(MOODS, initialIdea?.mood, 0)
+  );
+  const [attire, setAttire] = useState(() =>
+    findOption(ATTIRES, initialIdea?.attire, 2)
+  );
+  const [lyrics, setLyrics] = useState(initialIdea?.lyrics || "");
+  const [message, setMessage] = useState(
+    initialIdea ? "Editing your reel idea" : "Pick combo, mood and attire"
+  );
+
+  function renderOptions(options, selected, setSelected) {
+    return (
+      <View style={styles.optionGrid}>
+        {options.map((option) => {
+          const isSelected = selected.id === option.id;
+          return (
+            <Pressable
+              key={option.id}
+              style={[styles.optionCard, isSelected && styles.optionSelected]}
+              onPress={() => setSelected(option)}
+            >
+              <Text style={styles.optionEmoji}>{option.emoji}</Text>
+              <Text
+                style={[
+                  styles.optionText,
+                  isSelected && styles.optionTextSelected,
+                ]}
+              >
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
   }
 
-  function handleOpenIdea(idea) {
-    if (onOpenIdea) {
-      onOpenIdea(idea);
-      return;
-    }
-    setMessage("Open idea connection is coming next");
-  }
+  function handlePreview() {
+    const reelIdea = {
+      combo: combo.label,
+      comboId: combo.id,
+      characterIds: combo.characterIds,
+      mood: mood.label,
+      attire: attire.label,
+      lyrics: lyrics.trim(),
+    };
 
-  function handleDeleteIdea(idea) {
-    if (onDeleteIdea) {
-      onDeleteIdea(idea);
+    if (onPreview) {
+      onPreview(reelIdea);
       return;
     }
-    setMessage("Delete connection is coming next");
+
+    setMessage("Preview screen is coming next");
   }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Text style={styles.badge}>PRIVATE STUDIO</Text>
-      <Text style={styles.title}>Create Your Next Reel</Text>
-      <Text style={styles.subtitle}>
-        Same faces. New mood, new attire, new story.
-      </Text>
-      {email ? <Text style={styles.email}>{email}</Text> : null}
-
-      <Pressable style={styles.createButton} onPress={handleCreateReel}>
-        <Text style={styles.createButtonText}>+ Create New Reel</Text>
+      <Pressable style={styles.backButton} onPress={onBack}>
+        <Text style={styles.backButtonText}>‹ Back</Text>
       </Pressable>
-      <Text style={styles.message}>{message}</Text>
 
-      <Text style={styles.sectionTitle}>Hero Combos</Text>
-      <View style={styles.comboGrid}>
-        <View style={styles.comboCard}>
-          <Text style={styles.comboEmoji}>💑</Text>
-          <Text style={styles.comboText}>Couple</Text>
-        </View>
-        <View style={styles.comboCard}>
-          <Text style={styles.comboEmoji}>🐶🐶</Text>
-          <Text style={styles.comboText}>Two Dogs</Text>
-        </View>
-        <View style={styles.comboCard}>
-          <Text style={styles.comboEmoji}>🐱🐱</Text>
-          <Text style={styles.comboText}>Two Cats</Text>
-        </View>
-        <View style={styles.comboCard}>
-          <Text style={styles.comboEmoji}>🐶🐱</Text>
-          <Text style={styles.comboText}>Dog + Cat</Text>
-        </View>
-      </View>
+      <Text style={styles.badge}>CREATE REEL</Text>
+      <Text style={styles.title}>Build Your Scene</Text>
+      <Text style={styles.subtitle}>
+        One hero combo, one mood, one attire. Song upload comes later.
+      </Text>
 
-      <Text style={styles.sectionTitle}>Saved Reel Ideas</Text>
-      {savedIdeas.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>No saved ideas yet</Text>
-          <Text style={styles.emptyText}>
-            Your private combos, moods and lyric ideas will show here.
-          </Text>
-        </View>
-      ) : (
-        savedIdeas.map((idea, index) => (
-          <View key={idea.id || index} style={styles.ideaCard}>
-            <Pressable onPress={() => handleOpenIdea(idea)}>
-              <Text style={styles.ideaTitle}>
-                {idea.combo} • {idea.mood}
-              </Text>
-              <Text style={styles.ideaText}>Attire: {idea.attire}</Text>
-              <Text style={styles.ideaText}>
-                {idea.lyrics
-                  ? idea.lyrics.split("\n")[0]
-                  : "No lyric lines yet"}
-              </Text>
-              <Text style={styles.openText}>Tap to open preview ›</Text>
-            </Pressable>
+      <Text style={styles.sectionTitle}>1. Hero Combo</Text>
+      {renderOptions(COMBOS, combo, setCombo)}
 
-            <Pressable
-              style={styles.deleteButton}
-              onPress={() => handleDeleteIdea(idea)}
-            >
-              <Text style={styles.deleteButtonText}>Delete Idea</Text>
-            </Pressable>
-          </View>
-        ))
-      )}
+      <Text style={styles.sectionTitle}>2. Song Mood</Text>
+      {renderOptions(MOODS, mood, setMood)}
 
-      <Text style={styles.sectionTitle}>Recent Renders</Text>
-      <View style={styles.emptyCard}>
-        <Text style={styles.emptyTitle}>No renders yet</Text>
-        <Text style={styles.emptyText}>
-          Exported vertical reels will show here after rendering.
+      <Text style={styles.sectionTitle}>3. Attire</Text>
+      {renderOptions(ATTIRES, attire, setAttire)}
+
+      <Text style={styles.sectionTitle}>4. Hitter Lyric Lines</Text>
+      <TextInput
+        style={styles.lyricInput}
+        value={lyrics}
+        onChangeText={setLyrics}
+        placeholder={"Type main lines only\nOne line per row"}
+        placeholderTextColor="#6F6F84"
+        multiline
+        textAlignVertical="top"
+      />
+
+      <View style={styles.summaryCard}>
+        <Text style={styles.summaryTitle}>Your Reel Idea</Text>
+        <Text style={styles.summaryText}>Combo: {combo.label}</Text>
+        <Text style={styles.summaryText}>Mood: {mood.label}</Text>
+        <Text style={styles.summaryText}>Attire: {attire.label}</Text>
+        <Text style={styles.summaryText}>
+          Lyrics: {lyrics.trim() ? "Added" : "Not added yet"}
         </Text>
       </View>
 
-      <Pressable style={styles.logoutButton} onPress={onLogout}>
-        <Text style={styles.logoutButtonText}>Logout</Text>
+      <Pressable style={styles.previewButton} onPress={handlePreview}>
+        <Text style={styles.previewButtonText}>Preview Reel</Text>
       </Pressable>
+      <Text style={styles.message}>{message}</Text>
     </ScrollView>
   );
 }
@@ -131,8 +146,19 @@ const styles = StyleSheet.create({
   },
   container: {
     padding: 24,
-    paddingTop: 56,
+    paddingTop: 52,
     paddingBottom: 40,
+  },
+  backButton: {
+    alignSelf: "flex-start",
+    paddingVertical: 8,
+    paddingRight: 16,
+    marginBottom: 18,
+  },
+  backButtonText: {
+    color: "#E8B86D",
+    fontSize: 17,
+    fontWeight: "800",
   },
   badge: {
     alignSelf: "flex-start",
@@ -149,7 +175,6 @@ const styles = StyleSheet.create({
   title: {
     color: "#FFFFFF",
     fontSize: 36,
-    lineHeight: 42,
     fontWeight: "800",
     marginTop: 20,
   },
@@ -159,30 +184,6 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     marginTop: 10,
   },
-  email: {
-    color: "#E8B86D",
-    fontSize: 14,
-    fontWeight: "700",
-    marginTop: 14,
-  },
-  createButton: {
-    backgroundColor: "#E8B86D",
-    borderRadius: 18,
-    paddingVertical: 18,
-    alignItems: "center",
-    marginTop: 28,
-  },
-  createButtonText: {
-    color: "#0B0B10",
-    fontSize: 18,
-    fontWeight: "800",
-  },
-  message: {
-    color: "#8E8EA3",
-    fontSize: 14,
-    textAlign: "center",
-    marginTop: 12,
-  },
   sectionTitle: {
     color: "#FFFFFF",
     fontSize: 20,
@@ -190,97 +191,65 @@ const styles = StyleSheet.create({
     marginTop: 32,
     marginBottom: 14,
   },
-  comboGrid: {
+  optionGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
   },
-  comboCard: {
+  optionCard: {
     width: "48%",
     backgroundColor: "#15151F",
     borderColor: "#262635",
     borderWidth: 1,
     borderRadius: 18,
-    paddingVertical: 20,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
     alignItems: "center",
     marginBottom: 14,
   },
-  comboEmoji: {
-    fontSize: 28,
+  optionSelected: {
+    backgroundColor: "#2A2114",
+    borderColor: "#E8B86D",
+    borderWidth: 2,
   },
-  comboText: {
+  optionEmoji: {
+    fontSize: 26,
+  },
+  optionText: {
+    color: "#B8B8C7",
+    fontSize: 15,
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: 9,
+  },
+  optionTextSelected: {
+    color: "#FFFFFF",
+  },
+  lyricInput: {
+    minHeight: 130,
+    backgroundColor: "#15151F",
+    borderColor: "#2C2C3D",
+    borderWidth: 1,
+    borderRadius: 18,
     color: "#FFFFFF",
     fontSize: 16,
-    fontWeight: "700",
-    marginTop: 10,
+    lineHeight: 23,
+    padding: 16,
   },
-  emptyCard: {
+  summaryCard: {
     backgroundColor: "#15151F",
     borderColor: "#262635",
     borderWidth: 1,
     borderRadius: 18,
     padding: 20,
+    marginTop: 28,
   },
-  emptyTitle: {
+  summaryTitle: {
     color: "#FFFFFF",
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: "800",
+    marginBottom: 12,
   },
-  emptyText: {
-    color: "#8E8EA3",
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 8,
-  },
-  ideaCard: {
-    backgroundColor: "#15151F",
-    borderColor: "#E8B86D",
-    borderWidth: 1,
-    borderRadius: 18,
-    padding: 20,
-    marginBottom: 14,
-  },
-  ideaTitle: {
-    color: "#FFFFFF",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  ideaText: {
+  summaryText: {
     color: "#B8B8C7",
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 8,
-  },
-  openText: {
-    color: "#E8B86D",
-    fontSize: 14,
-    fontWeight: "800",
-    marginTop: 12,
-  },
-  deleteButton: {
-    borderColor: "#5A2A35",
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingVertical: 11,
-    alignItems: "center",
-    marginTop: 16,
-  },
-  deleteButtonText: {
-    color: "#FF8FA3",
-    fontSize: 14,
-    fontWeight: "800",
-  },
-  logoutButton: {
-    borderColor: "#2C2C3D",
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 36,
-  },
-  logoutButtonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-});
+    fontSize: 15,
